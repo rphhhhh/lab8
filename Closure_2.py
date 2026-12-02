@@ -1,12 +1,11 @@
-import functools  # для functools.wraps в декораторах
-import random     # чтобы проверить retry
-
+import functools  
+import random
 #Задание 1. Фабрики фильтров
-def create_priority_filter(min_priority: int):  # фабрика, принимает минимальный приоритет
-    def priority_filter(tasks):  # вложенная функция, она запоминает min_priority
+def create_priority_filter(min_priority: int):  # фабрика, принимает мин приоритет
+    def priority_filter(tasks):  # вложенная ф-я, она запоминает min_priority
         return [t for t in tasks if t["priority"] >= min_priority]  # оставляем где приоритет не ниже
-    priority_filter.__name__ = f"priority_filter(>={min_priority})"  # даю имя, чтобы в истории было понятно
-    return priority_filter  # возвращаем саму функцию без скобок
+    priority_filter.__name__ = f"priority_filter(>={min_priority})"  # даю имя
+    return priority_filter  # возвращаем саму ф-ю без скобок
 
 def create_status_filter(status: str):  # фабрика для фильтра по статусу
     def status_filter(tasks):  # запоминает status
@@ -14,7 +13,7 @@ def create_status_filter(status: str):  # фабрика для фильтра �
     status_filter.__name__ = f"status_filter({status})"  # имя с параметром
     return status_filter
 
-def create_deadline_filter(days_left: int):  # фабрика для фильтра по дедлайну
+def create_deadline_filter(days_left: int):  # для фильтра по дедлайну
     def deadline_filter(tasks):  # запоминает days_left
         return [t for t in tasks if t["days_left"] <= days_left]  # осталось не больше days_left дней
     deadline_filter.__name__ = f"deadline_filter(<={days_left}d)"  # имя с параметром
@@ -24,16 +23,16 @@ def create_pipeline(filters):  # склеивает несколько филь�
     filters = list(filters)  # делаю копию списка
     def pipeline(tasks):  # запоминает список filters
         result = tasks  # сначала берём все задачи
-        for f in filters:  # идём слева направо
+        for f in filters:
             result = f(result)  # результат передаём в следующий фильтр
-        return result  # то что осталось в конце
+        return result
     pipeline.__name__ = "pipeline"  # имя для логов
     return pipeline
 
 #Задание 2. Декораторы
-def log_calls(func):  # декоратор принимает функцию
+def log_calls(func):  # декоратор принимает ф-ю
     @functools.wraps(func)  # чтобы не потерять имя и docstring
-    def wrapper(*args, **kwargs):  # args и kwargs чтобы работало с любой функцией
+    def wrapper(*args, **kwargs):  # args и kwargs чтобы работало с любой ф-ей
         print(f"[LOG] Вызов '{func.__name__}' с аргументами {args}"
               + (f" и {kwargs}" if kwargs else ""))  # пишем имя и аргументы
         result = func(*args, **kwargs)  # вызываем настоящую функцию
@@ -50,9 +49,9 @@ def count_calls(func):  # считаем сколько раз вызвали ф
     return wrapper  # теперь можно писать func.call_count
 
 def retry(times=3):  # декоратор с параметром, поэтому три уровня
-    def decorator(func):  # второй уровень, сам декоратор
+    def decorator(func):  # 2 уровень, сам декоратор
         @functools.wraps(func)  # метаданные
-        def wrapper(*args, **kwargs):  # третий уровень, обёртка
+        def wrapper(*args, **kwargs):  # 3 уровень
             last_exception = None  # тут запоминаем последнюю ошибку
             for _ in range(times):  # пробуем times раз
                 try:
@@ -84,7 +83,7 @@ class TaskBoard:  # доска задач
         more = f"\n  ... и ещё {len(self._tasks) - 3}" if len(self._tasks) > 3 else ""  # если задач больше трёх
         return f"TaskBoard: {len(self._tasks)} задач\n" + "\n".join(lines) + more
 
-    def history(self):  # метод истории
+    def history(self):
         return list(self._history)  # возвращаем список имён фильтров
 
 #Задание 4. Класс TaskPipeline
@@ -94,7 +93,7 @@ class TaskPipeline:  # конвейер
 
     def process(self, tasks):  # прогоняем задачи через все фильтры
         current = tasks  # начинаем с исходных задач
-        for f in self._filters:  # по порядку
+        for f in self._filters:
             current = f(current)  # применяем фильтр
             print(f"[{f.__name__}] -> {[t['title'] for t in current]}")  # печатаем имя фильтра и что осталось
         return current  # итог
@@ -107,7 +106,7 @@ class TaskPipeline:  # конвейер
 
 #Демонстрация
 if __name__ == "__main__":
-    tasks = [  # тестовые задачи
+    tasks = [
         {"title": "Починить баг",     "priority": 5, "status": "open", "days_left": 1},
         {"title": "Написать тесты",   "priority": 3, "status": "open", "days_left": 4},
         {"title": "Обновить доки",    "priority": 2, "status": "done", "days_left": 10},
@@ -116,10 +115,10 @@ if __name__ == "__main__":
     ]
 
     print("===== Задание 1 =====")
-    f1 = create_priority_filter(3)  # первый фильтр
-    f2 = create_priority_filter(5)  # второй, с другим параметром
+    f1 = create_priority_filter(3)  # 1 фильтр
+    f2 = create_priority_filter(5)  # 2, с другим параметром
     print(len(f1(tasks)), len(f2(tasks)))  # получается 3 и 1, значит фильтры независимы
-    pipe = create_pipeline([create_status_filter("open"), create_deadline_filter(5)])  # два фильтра в одном
+    pipe = create_pipeline([create_status_filter("open"), create_deadline_filter(5)])  # 2 фильтра в одном
     print([t["title"] for t in pipe(tasks)])  # open и не больше 5 дней
 
     print("\n===== Задание 2 =====")
@@ -136,7 +135,7 @@ if __name__ == "__main__":
     @count_calls
     def other():
         pass
-    greet("Мир"); greet("Python"); greet("Мир")  # три вызова
+    greet("Мир"); greet("Python"); greet("Мир")  # 3 вызова
     other()  # один вызов
     print(greet.call_count, other.call_count)  # 3 и 1
 
@@ -155,11 +154,11 @@ if __name__ == "__main__":
     print("\n===== Задание 3 =====")
     board = TaskBoard(tasks)  # создаём доску
     print(board)  # проверяем __str__
-    board(create_status_filter("open"))  # первый фильтр
-    board(create_priority_filter(3))  # второй фильтр
-    board(create_deadline_filter(3))  # третий фильтр
+    board(create_status_filter("open"))  # 1 фильтр
+    board(create_priority_filter(3))  # 2 фильтр
+    board(create_deadline_filter(3))  # 3 фильтр
     print(board)  # что осталось
-    print("Длина:", len(board))  # __len__
+    print("Длина:", len(board))
     print("История:", board.history())  # какие фильтры применили
 
     print("\n===== Задание 4 =====")
@@ -168,5 +167,5 @@ if __name__ == "__main__":
                        create_deadline_filter(3)])  # конвейер из трёх фильтров
     result = tp.process(tasks)  # тут будет логирование шагов
     print("Итог:", [t["title"] for t in result])
-    print("Фильтров в конвейере:", len(tp))  # __len__
+    print("Фильтров в конвейере:", len(tp))
     print("Фильтры:", [f.__name__ for f in tp])  # __iter__ отдаёт сами фильтры
