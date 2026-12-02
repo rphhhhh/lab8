@@ -40,15 +40,15 @@ def log_calls(func):  # декоратор принимает ф-ю
         return result  # обязательно возвращаем результат
     return wrapper
 
-def count_calls(func):  # считаем сколько раз вызвали функцию
+def count_calls(func):  # считаем сколько раз вызвали ф-ю
     @functools.wraps(func)  # сохраняем метаданные
     def wrapper(*args, **kwargs):
         wrapper.call_count += 1  # +1 при каждом вызове
-        return func(*args, **kwargs)  # вызываем функцию
+        return func(*args, **kwargs) 
     wrapper.call_count = 0  # ставим 0 тут, снаружи wrapper, иначе будет обнуляться
     return wrapper  # теперь можно писать func.call_count
 
-def retry(times=3):  # декоратор с параметром, поэтому три уровня
+def retry(times=3):  # декоратор с параметром, поэтому 3 уровня
     def decorator(func):  # 2 уровень, сам декоратор
         @functools.wraps(func)  # метаданные
         def wrapper(*args, **kwargs):  # 3 уровень
